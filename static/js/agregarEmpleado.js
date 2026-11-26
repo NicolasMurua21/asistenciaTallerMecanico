@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             try {
-                const response = await fetch(`${BASE_URL}/api/admin/empleados`, {
+                const response = await fetch(`${BASE_URL}/api/admin/empleados/agregarEmpleado`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
