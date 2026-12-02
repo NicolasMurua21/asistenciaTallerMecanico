@@ -1,5 +1,7 @@
 import sys
 import os
+from datetime import datetime
+import sqlite3
 current_dir = os.path.dirname(os.path.abspath(__file__))
 root_dir = os.path.dirname(current_dir)
 sys.path.append(current_dir)
@@ -378,3 +380,114 @@ async def actualizar_estado_empleado(empleado_id: int, request: Request):
         raise he
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
+@app.get("/api/admin/asistencias/pendientes")
+def listar_registros_pendientes():
+    fecha_hoy = datetime.now().date().isoformat()
+    cursor = None
+
+    try:
+        DB.row_factory = sqlite3.Row
+        cursor = DB.cursor()
+
+        # Precondición: verificar que existan registros de asistencia
+        total_asistencias = cursor.execute(
+            "SELECT COUNT(*) AS total FROM asistencia"
+        ).fetchone()["total"]
+
+        if total_asistencias == 0:
+            return {
+                "total_incidencias": 0,
+                "incidencias": [],
+                "mensaje": "No hay registros de asistencia almacenados para analizar.",
+            }
+
+        # Consulta de registros autocompletados o con inconsistencias/faltantes
+        filas = cursor.execute(
+            """
+            SELECT
+                a.asistencia_id,
+                a.empleado_id,
+                e.nombre,
+                e.apellido,
+                e.documento,
+                a.fecha,
+                a.hora_entrada,
+                a.hora_salida,
+                a.hora_fuera,
+                a.autocompletado,
+                ea.nombre_estado
+            FROM asistencia a
+            INNER JOIN empleado e ON a.empleado_id = e.empleado_id
+            INNER JOIN estado_asistencia ea ON a.estado_asistencia = ea.estado_id
+            WHERE
+                a.autocompletado = 1
+                OR a.hora_entrada IS NULL
+                OR TRIM(a.hora_entrada) = ''
+                OR (a.hora_salida IS NULL AND a.fecha < ?)
+                OR (
+                    a.hora_salida IS NOT NULL
+                    AND TRIM(a.hora_salida) != ''
+                    AND a.hora_salida < a.hora_entrada
+                )
+            ORDER BY a.fecha DESC, a.asistencia_id DESC;
+            """,
+            (fecha_hoy,),
+        ).fetchall()
+
+        incidencias = []
+        for row in filas:
+            motivos = []
+            autocompletado = bool(row["autocompletado"])
+            hora_entrada = (row["hora_entrada"] or "").strip()
+            hora_salida = (row["hora_salida"] or "").strip() if row["hora_salida"] is not None else ""
+            fecha_reg = str(row["fecha"])
+
+            if autocompletado:
+                motivos.append("Marcado por autocompletado")
+            if not hora_entrada:
+                motivos.append("Falta hora de entrada")
+            if hora_entrada and not hora_salida and fecha_reg < fecha_hoy:
+                motivos.append("Falta hora de salida en jornada anterior")
+            if hora_entrada and hora_salida and hora_salida < hora_entrada:
+                motivos.append("Hora de salida anterior a la entrada")
+
+            incidencias.append({
+                "asistencia_id": row["asistencia_id"],
+                "empleado_id": row["empleado_id"],
+                "empleado": f"{row['nombre']} {row['apellido']}".strip(),
+                "dni": row["documento"],
+                "fecha": fecha_reg,
+                "estado": row["nombre_estado"],
+                "autocompletado": autocompletado,
+                "hora_entrada": hora_entrada or None,
+                "hora_salida": hora_salida or None,
+                "hora_fuera": row["hora_fuera"],
+                "motivos": motivos,
+                "detalle": " | ".join(motivos) if motivos else "Requiere revisión"
+            })
+
+        # Flujo alternativo: no existen registros pendientes
+        if not incidencias:
+            return {
+                "total_incidencias": 0,
+                "incidencias": [],
+                "mensaje": "No hay incidencias registradas.",
+            }
+
+        # Flujo principal: listado generado correctamente
+        return {
+            "total_incidencias": len(incidencias),
+            "incidencias": incidencias,
+            "mensaje": "Incidencias cargadas correctamente.",
+        }
+
+    except sqlite3.Error as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Ocurrió un error al consultar los registros pendientes: {exc}",
+        )
+    finally:
+        DB.row_factory = None
+        if cursor is not None:
+            cursor.close()
