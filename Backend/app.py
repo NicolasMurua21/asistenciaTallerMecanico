@@ -523,3 +523,127 @@ def obtener_empleados_activos():
         DB.row_factory = None
         if cursor is not None:
             cursor.close()
+
+@app.get("/api/admin/empleados/{dni}/asistencias/{fecha}")
+def obtener_asistencia_dia(dni: str, fecha: str):
+    cursor = None
+    try:
+        DB.row_factory = sqlite3.Row
+        cursor = DB.cursor()
+
+        cursor.execute(
+            """
+            SELECT a.*
+            FROM asistencia a
+            INNER JOIN empleado e ON a.empleado_id = e.empleado_id
+            WHERE e.documento = ? AND a.fecha = ?
+            LIMIT 1
+            """,
+            (dni.strip(), fecha.strip())
+        )
+        row = cursor.fetchone()
+
+        if row is None:
+            return {
+                "success": True,
+                "encontrado": False,
+                "horarios": {
+                    "ingreso": None,
+                    "salida_intermedia": None,
+                    "reingreso": None,
+                    "egreso": None,
+                },
+                "registro": None,
+            }
+
+        data = dict(row)
+
+        def tomar_hora(*claves):
+            for k in claves:
+                val = data.get(k)
+                if val is not None and str(val).strip() != "":
+                    return str(val).strip()[:5]
+            return None
+
+        horarios = {
+            "ingreso": tomar_hora("hora_entrada", "ingreso", "entrada"),
+            "salida_intermedia": tomar_hora("salida_intermedia", "hora_salida_intermedia", "salida_int", "hora_fuera"),
+            "reingreso": tomar_hora("reingreso", "hora_reingreso"),
+            "egreso": tomar_hora("hora_salida", "egreso", "salida"),
+        }
+
+        return {
+            "success": True,
+            "encontrado": True,
+            "horarios": horarios,
+            "registro": data,
+        }
+
+    except sqlite3.Error as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error al consultar la asistencia del día: {exc}"
+        )
+    finally:
+        DB.row_factory = None
+        if cursor is not None:
+            cursor.close()
+
+@app.get("/api/admin/empleados/{dni}/asistencias")
+def listar_asistencias_empleado(dni: str):
+    cursor = None
+    try:
+        DB.row_factory = sqlite3.Row
+        cursor = DB.cursor()
+
+        cursor.execute(
+            """
+            SELECT a.*, ea.nombre_estado
+            FROM asistencia a
+            INNER JOIN empleado e ON a.empleado_id = e.empleado_id
+            LEFT JOIN estado_asistencia ea ON a.estado_asistencia = ea.estado_id
+            WHERE e.documento = ?
+            ORDER BY a.fecha DESC, a.asistencia_id DESC
+            """,
+            (dni.strip(),)
+        )
+        rows = cursor.fetchall()
+
+        def tomar_hora(data, *claves):
+            for k in claves:
+                val = data.get(k)
+                if val is not None and str(val).strip() != "":
+                    return str(val).strip()[:5]
+            return None
+
+        asistencias = []
+        for row in rows:
+            data = dict(row)
+            asistencias.append({
+                "asistencia_id": data.get("asistencia_id"),
+                "fecha": str(data.get("fecha") or ""),
+                "estado": data.get("nombre_estado") or "Sin estado",
+                "horarios": {
+                    "ingreso": tomar_hora(data, "hora_entrada", "ingreso", "entrada"),
+                    "salida_intermedia": tomar_hora(data, "salida_intermedia", "hora_salida_intermedia", "salida_int", "hora_fuera"),
+                    "reingreso": tomar_hora(data, "reingreso", "hora_reingreso"),
+                    "egreso": tomar_hora(data, "hora_salida", "egreso", "salida"),
+                },
+                "registro": data,
+            })
+
+        return {
+            "success": True,
+            "total": len(asistencias),
+            "asistencias": asistencias,
+        }
+
+    except sqlite3.Error as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error al consultar las asistencias del empleado: {exc}"
+        )
+    finally:
+        DB.row_factory = None
+        if cursor is not None:
+            cursor.close()
