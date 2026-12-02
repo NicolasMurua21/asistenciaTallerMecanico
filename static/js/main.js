@@ -5,30 +5,32 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnGuardar = document.getElementById("btn-guardar-cambios");
 
   async function cargarEmpleados() {
-    try {
-      const response = await fetch(`${BASE_URL}/api/admin/faltas/historial`);
-      const resultado = await response.json();
-      const registros = resultado.ausencias || [];
+  try {
+    const response = await fetch(`${BASE_URL}/api/admin/empleados/activos`);
+    const resultado = await response.json();
+    const empleados = Array.isArray(resultado.empleados) ? resultado.empleados : [];
 
-      selectEmpleado.innerHTML = `<option value="">Seleccionar un empleado...</option>`;
+    selectEmpleado.innerHTML = `<option value="">Seleccionar un empleado...</option>`;
 
-      const empleadosUnicos = new Map();
-      registros.forEach((item) => {
-        if (!empleadosUnicos.has(item.dni) && item.dni && item.dni !== "-") {
-          empleadosUnicos.set(item.dni, item.emplebado_nombre);
-        }
-      });
+    empleados.forEach((emp) => {
+      const dni = String(emp.documento ?? "").trim();
+      if (!dni || dni === "-") return;
 
-      empleadosUnicos.forEach((nombreCompleto, dni) => {
-        const option = document.createElement("option");
-        option.value = dni;
-        option.textContent = `${nombreCompleto} (DNI: ${dni})`;
-        selectEmpleado.appendChild(option);
-      });
-    } catch (error) {
-      console.error("Error al cargar la lista de empleados:", error);
-    }
+      const apellido = (emp.apellido ?? "").trim();
+      const nombre = (emp.nombre ?? "").trim();
+      const nombreCompleto = apellido && nombre
+        ? `${apellido}, ${nombre}`
+        : (apellido || nombre || `Empleado ${dni}`);
+
+      const option = document.createElement("option");
+      option.value = dni;
+      option.textContent = `${nombreCompleto} (DNI: ${dni})`;
+      selectEmpleado.appendChild(option);
+    });
+  } catch (error) {
+    console.error("Error al cargar la lista de empleados:", error);
   }
+}
 
   async function cargarEstados() {
     try {

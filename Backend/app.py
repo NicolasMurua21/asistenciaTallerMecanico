@@ -421,14 +421,17 @@ def listar_registros_pendientes():
             INNER JOIN empleado e ON a.empleado_id = e.empleado_id
             INNER JOIN estado_asistencia ea ON a.estado_asistencia = ea.estado_id
             WHERE
-                a.autocompletado = 1
-                OR a.hora_entrada IS NULL
-                OR TRIM(a.hora_entrada) = ''
-                OR (a.hora_salida IS NULL AND a.fecha < ?)
-                OR (
-                    a.hora_salida IS NOT NULL
-                    AND TRIM(a.hora_salida) != ''
-                    AND a.hora_salida < a.hora_entrada
+                e.activo = 1
+                AND (
+                    a.autocompletado = 1
+                    OR a.hora_entrada IS NULL
+                    OR TRIM(a.hora_entrada) = ''
+                    OR (a.hora_salida IS NULL AND a.fecha < ?)
+                    OR (
+                        a.hora_salida IS NOT NULL
+                        AND TRIM(a.hora_salida) != ''
+                        AND a.hora_salida < a.hora_entrada
+                    )
                 )
             ORDER BY a.fecha DESC, a.asistencia_id DESC;
             """,
@@ -486,6 +489,35 @@ def listar_registros_pendientes():
         raise HTTPException(
             status_code=500,
             detail=f"Ocurrió un error al consultar los registros pendientes: {exc}",
+        )
+    finally:
+        DB.row_factory = None
+        if cursor is not None:
+            cursor.close()
+
+
+@app.get("/api/admin/empleados/activos")
+def obtener_empleados_activos():
+    cursor = None
+    try:
+        DB.row_factory = sqlite3.Row
+        cursor = DB.cursor()
+
+        cursor.execute("SELECT * FROM empleado WHERE activo = 1 ORDER BY empleado_id ASC")
+        rows = cursor.fetchall()
+
+        empleados = [dict(row) for row in rows]
+
+        return {
+            "success": True,
+            "total": len(empleados),
+            "empleados": empleados
+        }
+
+    except sqlite3.Error as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error al consultar los empleados activos en la base de datos: {exc}"
         )
     finally:
         DB.row_factory = None
