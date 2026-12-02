@@ -1,5 +1,7 @@
 import sys
 import os
+from datetime import datetime
+import sqlite3
 current_dir = os.path.dirname(os.path.abspath(__file__))
 root_dir = os.path.dirname(current_dir)
 sys.path.append(current_dir)
@@ -378,3 +380,270 @@ async def actualizar_estado_empleado(empleado_id: int, request: Request):
         raise he
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
+@app.get("/api/admin/asistencias/pendientes")
+def listar_registros_pendientes():
+    fecha_hoy = datetime.now().date().isoformat()
+    cursor = None
+
+    try:
+        DB.row_factory = sqlite3.Row
+        cursor = DB.cursor()
+
+        # Precondición: verificar que existan registros de asistencia
+        total_asistencias = cursor.execute(
+            "SELECT COUNT(*) AS total FROM asistencia"
+        ).fetchone()["total"]
+
+        if total_asistencias == 0:
+            return {
+                "total_incidencias": 0,
+                "incidencias": [],
+                "mensaje": "No hay registros de asistencia almacenados para analizar.",
+            }
+
+        # Consulta de registros autocompletados o con inconsistencias/faltantes
+        filas = cursor.execute(
+            """
+            SELECT
+                a.asistencia_id,
+                a.empleado_id,
+                e.nombre,
+                e.apellido,
+                e.documento,
+                a.fecha,
+                a.hora_entrada,
+                a.hora_salida,
+                a.hora_fuera,
+                a.autocompletado,
+                ea.nombre_estado
+            FROM asistencia a
+            INNER JOIN empleado e ON a.empleado_id = e.empleado_id
+            INNER JOIN estado_asistencia ea ON a.estado_asistencia = ea.estado_id
+            WHERE
+                e.activo = 1
+                AND (
+                    a.autocompletado = 1
+                    OR a.hora_entrada IS NULL
+                    OR TRIM(a.hora_entrada) = ''
+                    OR (a.hora_salida IS NULL AND a.fecha < ?)
+                    OR (
+                        a.hora_salida IS NOT NULL
+                        AND TRIM(a.hora_salida) != ''
+                        AND a.hora_salida < a.hora_entrada
+                    )
+                )
+            ORDER BY a.fecha DESC, a.asistencia_id DESC;
+            """,
+            (fecha_hoy,),
+        ).fetchall()
+
+        incidencias = []
+        for row in filas:
+            motivos = []
+            autocompletado = bool(row["autocompletado"])
+            hora_entrada = (row["hora_entrada"] or "").strip()
+            hora_salida = (row["hora_salida"] or "").strip() if row["hora_salida"] is not None else ""
+            fecha_reg = str(row["fecha"])
+
+            if autocompletado:
+                motivos.append("Marcado por autocompletado")
+            if not hora_entrada:
+                motivos.append("Falta hora de entrada")
+            if hora_entrada and not hora_salida and fecha_reg < fecha_hoy:
+                motivos.append("Falta hora de salida en jornada anterior")
+            if hora_entrada and hora_salida and hora_salida < hora_entrada:
+                motivos.append("Hora de salida anterior a la entrada")
+
+            incidencias.append({
+                "asistencia_id": row["asistencia_id"],
+                "empleado_id": row["empleado_id"],
+                "empleado": f"{row['nombre']} {row['apellido']}".strip(),
+                "dni": row["documento"],
+                "fecha": fecha_reg,
+                "estado": row["nombre_estado"],
+                "autocompletado": autocompletado,
+                "hora_entrada": hora_entrada or None,
+                "hora_salida": hora_salida or None,
+                "hora_fuera": row["hora_fuera"],
+                "motivos": motivos,
+                "detalle": " | ".join(motivos) if motivos else "Requiere revisión"
+            })
+
+        # Flujo alternativo: no existen registros pendientes
+        if not incidencias:
+            return {
+                "total_incidencias": 0,
+                "incidencias": [],
+                "mensaje": "No hay incidencias registradas.",
+            }
+
+        # Flujo principal: listado generado correctamente
+        return {
+            "total_incidencias": len(incidencias),
+            "incidencias": incidencias,
+            "mensaje": "Incidencias cargadas correctamente.",
+        }
+
+    except sqlite3.Error as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Ocurrió un error al consultar los registros pendientes: {exc}",
+        )
+    finally:
+        DB.row_factory = None
+        if cursor is not None:
+            cursor.close()
+
+
+@app.get("/api/admin/empleados/activos")
+def obtener_empleados_activos():
+    cursor = None
+    try:
+        DB.row_factory = sqlite3.Row
+        cursor = DB.cursor()
+
+        cursor.execute("SELECT * FROM empleado WHERE activo = 1 ORDER BY empleado_id ASC")
+        rows = cursor.fetchall()
+
+        empleados = [dict(row) for row in rows]
+
+        return {
+            "success": True,
+            "total": len(empleados),
+            "empleados": empleados
+        }
+
+    except sqlite3.Error as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error al consultar los empleados activos en la base de datos: {exc}"
+        )
+    finally:
+        DB.row_factory = None
+        if cursor is not None:
+            cursor.close()
+
+@app.get("/api/admin/empleados/{dni}/asistencias/{fecha}")
+def obtener_asistencia_dia(dni: str, fecha: str):
+    cursor = None
+    try:
+        DB.row_factory = sqlite3.Row
+        cursor = DB.cursor()
+
+        cursor.execute(
+            """
+            SELECT a.*
+            FROM asistencia a
+            INNER JOIN empleado e ON a.empleado_id = e.empleado_id
+            WHERE e.documento = ? AND a.fecha = ?
+            LIMIT 1
+            """,
+            (dni.strip(), fecha.strip())
+        )
+        row = cursor.fetchone()
+
+        if row is None:
+            return {
+                "success": True,
+                "encontrado": False,
+                "horarios": {
+                    "ingreso": None,
+                    "salida_intermedia": None,
+                    "reingreso": None,
+                    "egreso": None,
+                },
+                "registro": None,
+            }
+
+        data = dict(row)
+
+        def tomar_hora(*claves):
+            for k in claves:
+                val = data.get(k)
+                if val is not None and str(val).strip() != "":
+                    return str(val).strip()[:5]
+            return None
+
+        horarios = {
+            "ingreso": tomar_hora("hora_entrada", "ingreso", "entrada"),
+            "salida_intermedia": tomar_hora("salida_intermedia", "hora_salida_intermedia", "salida_int", "hora_fuera"),
+            "reingreso": tomar_hora("reingreso", "hora_reingreso"),
+            "egreso": tomar_hora("hora_salida", "egreso", "salida"),
+        }
+
+        return {
+            "success": True,
+            "encontrado": True,
+            "horarios": horarios,
+            "registro": data,
+        }
+
+    except sqlite3.Error as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error al consultar la asistencia del día: {exc}"
+        )
+    finally:
+        DB.row_factory = None
+        if cursor is not None:
+            cursor.close()
+
+@app.get("/api/admin/empleados/{dni}/asistencias")
+def listar_asistencias_empleado(dni: str):
+    cursor = None
+    try:
+        DB.row_factory = sqlite3.Row
+        cursor = DB.cursor()
+
+        cursor.execute(
+            """
+            SELECT a.*, ea.nombre_estado
+            FROM asistencia a
+            INNER JOIN empleado e ON a.empleado_id = e.empleado_id
+            LEFT JOIN estado_asistencia ea ON a.estado_asistencia = ea.estado_id
+            WHERE e.documento = ?
+            ORDER BY a.fecha DESC, a.asistencia_id DESC
+            """,
+            (dni.strip(),)
+        )
+        rows = cursor.fetchall()
+
+        def tomar_hora(data, *claves):
+            for k in claves:
+                val = data.get(k)
+                if val is not None and str(val).strip() != "":
+                    return str(val).strip()[:5]
+            return None
+
+        asistencias = []
+        for row in rows:
+            data = dict(row)
+            asistencias.append({
+                "asistencia_id": data.get("asistencia_id"),
+                "fecha": str(data.get("fecha") or ""),
+                "estado": data.get("nombre_estado") or "Sin estado",
+                "horarios": {
+                    "ingreso": tomar_hora(data, "hora_entrada", "ingreso", "entrada"),
+                    "salida_intermedia": tomar_hora(data, "salida_intermedia", "hora_salida_intermedia", "salida_int", "hora_fuera"),
+                    "reingreso": tomar_hora(data, "reingreso", "hora_reingreso"),
+                    "egreso": tomar_hora(data, "hora_salida", "egreso", "salida"),
+                },
+                "registro": data,
+            })
+
+        return {
+            "success": True,
+            "total": len(asistencias),
+            "asistencias": asistencias,
+        }
+
+    except sqlite3.Error as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error al consultar las asistencias del empleado: {exc}"
+        )
+    finally:
+        DB.row_factory = None
+        if cursor is not None:
+            cursor.close()

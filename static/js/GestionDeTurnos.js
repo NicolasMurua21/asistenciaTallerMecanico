@@ -5,25 +5,27 @@ document.addEventListener("DOMContentLoaded", () => {
     const formAsignar = document.getElementById("form-asignar-turno");
 
     // 1. Cargar empleados al <select>
-    async function cargarEmpleados() {
+async function cargarEmpleados() {
         try {
-            const response = await fetch(`${BASE_URL}/api/admin/faltas/historial`);
+            const response = await fetch(`${BASE_URL}/api/admin/empleados/activos`);
             const resultado = await response.json();
-            const registros = resultado.ausencias || [];
+            const empleados = Array.isArray(resultado.empleados) ? resultado.empleados : [];
 
             selectEmpleado.innerHTML = `<option value="">Selecciona un empleado...</option>`;
-            
-            const empleadosUnicos = new Map();
-            registros.forEach(item => {
-                if (!empleadosUnicos.has(item.dni) && item.dni !== "-") {
-                    empleadosUnicos.set(item.dni, item.emplebado_nombre);
-                }
-            });
 
-            empleadosUnicos.forEach((nombre, dni) => {
+            empleados.forEach((emp) => {
+                const dni = String(emp.documento ?? "").trim();
+                if (!dni || dni === "-") return;
+
+                const apellido = (emp.apellido ?? "").trim();
+                const nombre = (emp.nombre ?? "").trim();
+                const nombreCompleto = apellido && nombre
+                    ? `${apellido}, ${nombre}`
+                    : (apellido || nombre || `Empleado ${dni}`);
+
                 const option = document.createElement("option");
                 option.value = dni;
-                option.textContent = `${nombre} (DNI: ${dni})`;
+                option.textContent = `${nombreCompleto} (DNI: ${dni})`;
                 selectEmpleado.appendChild(option);
             });
         } catch (error) {

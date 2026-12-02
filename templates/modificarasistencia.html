@@ -65,14 +65,14 @@
     </header>
 
     <div class="contenido-grid">
-      
+
       <!-- Columna Izquierda (Formulario de Modificación) -->
       <div class="columna-principal">
-        
-        <!-- 1. Seleccionar empleado y fecha -->
+
+        <!-- 1. Seleccionar empleado y asistencia -->
         <section>
-          <h2>1. Seleccionar empleado y fecha</h2>
-          
+          <h2>1. Seleccionar empleado y asistencia</h2>
+
           <div class="formulario-busqueda">
             <div>
               <label for="select-empleado">Empleado</label>
@@ -82,10 +82,14 @@
             </div>
 
             <div>
-              <label for="input-fecha">Fecha</label>
-              <input type="date" id="input-fecha" value="2026-01-14">
+              <label for="select-asistencia-fecha">Asistencia registrada</label>
+              <select id="select-asistencia-fecha" disabled>
+                <option value="">Primero elegí un empleado...</option>
+              </select>
+              <input type="date" id="input-fecha" style="display:none;">
             </div>
           </div>
+        </section>
 
         <!-- 2. Editar registros de asistencia -->
         <section>
@@ -103,25 +107,25 @@
             <tbody>
               <tr>
                 <td>Ingreso</td>
-                <td>--:--</td>
+                <td id="hora-reg-ingreso">--:--</td>
                 <td><input type="time" id="input-nuevo-ingreso"></td>
                 <td><input type="text" id="input-obs-ingreso" placeholder="Opcional..."></td>
               </tr>
               <tr>
                 <td>Salida Intermedia</td>
-                <td>--:--</td>
+                <td id="hora-reg-salida-int">--:--</td>
                 <td><input type="time" id="input-nueva-salida-int"></td>
                 <td><input type="text" id="input-obs-salida-int" placeholder="Opcional..."></td>
               </tr>
               <tr>
                 <td>Reingreso</td>
-                <td>--:--</td>
+                <td id="hora-reg-reingreso">--:--</td>
                 <td><input type="time" id="input-nuevo-reingreso"></td>
                 <td><input type="text" id="input-obs-reingreso" placeholder="Opcional..."></td>
               </tr>
               <tr>
                 <td>Egreso</td>
-                <td>--:--</td>
+                <td id="hora-reg-egreso">--:--</td>
                 <td><input type="time" id="input-nuevo-egreso"></td>
                 <td><input type="text" id="input-obs-egreso" placeholder="Opcional..."></td>
               </tr>
@@ -143,7 +147,7 @@
         <!-- 3. Guardar cambios -->
         <section>
           <h2>3. Guardar cambios</h2>
-          
+
           <label for="input-motivo">Motivo de la modificación (obligatorio)</label>
           <input type="text" id="input-motivo" placeholder="Ej: Olvidó fichar ingreso. Corrección solicitada por el empleado.">
 
@@ -157,7 +161,7 @@
 
       <!-- Columna Derecha (Paneles Informativos) -->
       <div class="columna-secundaria">
-        
+
         <!-- Panel 1: Información del registro -->
         <section>
           <h2>Información del registro</h2>
@@ -184,6 +188,8 @@
 
     </div>
   </main>
+
   <script src="../static/js/main.js"></script>
+  <script src="../static/js/modificar_asistencia.js"></script>
 </body>
 </html>

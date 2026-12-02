@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registros Pendientes de Corrección - Taller Murua</title>
+  <link rel="stylesheet" href="../static/css/estilos.css">
+</head>
+<body>
+
+  <!-- Barra Lateral / Menú -->
+  <aside>
+    <div>
+      <div class="logo-container">
+        <img src="imagenes/LOGO PRINCIPAL (SOLO AUTO).jpeg" alt="Logo Taller Murua">
+        <p>SISTEMA DE GESTIÓN DE EMPLEADOS</p>
+      </div>
+
+      <nav>
+        <button type="button" id="btn-nav-administracion" onclick="location.href='paneladmin.html'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Administración
+        </button>
+
+        <button type="button" id="btn-nav-pendientes" class="active" onclick="cargarRegistrosPendientes()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Registros pendientes
+        </button>
+      </nav>
+    </div>
+
+    <button type="button" id="btn-cerrar-sesion" onclick="location.href='index.html'">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Cerrar sesión
+    </button>
+  </aside>
+
+  <!-- Contenido Principal -->
+  <main>
+    <header>
+      <div>
+        <h1>Registros Pendientes de Corrección</h1>
+        <p>Incidencias de asistencia incompletas o inconsistentes detectadas automáticamente.</p>
+      </div>
+      <div>
+        <button type="button" id="btn-ir-modificar" onclick="location.href='modificarasistencia.html'">
+          Modificar asistencia
+        </button>
+        <button type="button" id="btn-volver-panel" onclick="location.href='paneladmin.html'">
+          Volver al panel
+        </button>
+      </div>
+    </header>
+
+    <section id="modulo-pendientes">
+      <div id="estado-consulta" role="status">Cargando registros pendientes...</div>
+
+      <table id="tabla-pendientes" style="display: none;">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Empleado</th>
+            <th>Estado</th>
+            <th>Incidencia</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpo-pendientes"></tbody>
+      </table>
+
+      <aside id="panel-detalle" style="display: none;">
+        <h2>Detalle de la Incidencia</h2>
+        <p><strong>ID Asistencia:</strong> <span id="det-id"></span></p>
+        <p><strong>Empleado:</strong> <span id="det-empleado"></span></p>
+        <p><strong>Fecha:</strong> <span id="det-fecha"></span></p>
+        <p><strong>Estado de asistencia:</strong> <span id="det-estado"></span></p>
+        <p><strong>Autocompletado:</strong> <span id="det-autocompletado"></span></p>
+        <p><strong>Hora de entrada:</strong> <span id="det-entrada"></span></p>
+        <p><strong>Hora de salida:</strong> <span id="det-salida"></span></p>
+        <p><strong>Hora fuera:</strong> <span id="det-fuera"></span></p>
+        <p><strong>Motivos detectados:</strong> <span id="det-motivos"></span></p>
+
+        <div>
+          <button type="button" id="btn-corregir-incidencia">
+            Modificar esta asistencia
+          </button>
+          <button type="button" id="btn-cerrar-detalle" onclick="document.getElementById('panel-detalle').style.display='none'">
+            Cerrar detalle
+          </button>
+        </div>
+      </aside>
+
+      <footer>
+        <p><strong>i</strong> Consultar el detalle mantiene las incidencias registradas hasta que sean corregidas.</p>
+      </footer>
+    </section>
+  </main>
+
+  <script src="../static/js/main.js"></script>
+  <script src="../static/js/registros_pendientes.js"></script>
+</body>
+</html>

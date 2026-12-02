@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-
+<html lang="es">
 
 <head>
-    
-    
+    <meta charset="UTF-8">
     <title>Taller Murua</title>
 
     <link rel="stylesheet" href="../static/css/estilosIndex.css">
@@ -33,7 +32,7 @@
                     salidas intermedias.
                 </p>
 
-                <button onclick="location.href='PantallaUsuario.html'">
+                <button type="button" onclick="location.href='PantallaUsuario.html'">
                     Ingresar como Empleado
                 </button>
 
@@ -49,7 +48,7 @@
                     ausencias y reportes.
                 </p>
 
-                <button onclick="location.href='paneladmin.html'">
+                <button type="button" id="btn-ingresar-admin">
                     Ingresar como Administrador
                 </button>
 
@@ -58,13 +57,41 @@
         </section>
 
 
-        <div class="aviso"></div>
+        <div class="aviso" id="aviso-admin" aria-live="polite"></div>
 
         <span>
             Si no estas seguro de tu rol, consulta con el administrador del sistema.
         </span>
 
     </main>
+
+    <script>
+        // Contraseña definida directamente en el código (visible en el cliente)
+        const PASSWORD_ADMIN = "AdminTaller2026";
+
+        document.getElementById("btn-ingresar-admin").addEventListener("click", () => {
+            const aviso = document.getElementById("aviso-admin");
+            const passwordIngresada = window.prompt("Ingrese la contraseña de administrador:");
+
+            // Si el usuario cancela el prompt
+            if (passwordIngresada === null) {
+                aviso.textContent = "Ingreso administrativo cancelado.";
+                return;
+            }
+
+            // Flujo alternativo: credenciales incorrectas
+            if (passwordIngresada !== PASSWORD_ADMIN) {
+                aviso.textContent = "Contraseña incorrecta. Acceso denegado.";
+                return;
+            }
+
+            // Postcondición: sesión marcada en el navegador y redirección al panel
+            sessionStorage.setItem("adminAutenticado", "true");
+            sessionStorage.setItem("adminLoginAt", new Date().toISOString());
+            aviso.textContent = "";
+            window.location.href = "paneladmin.html";
+        });
+    </script>
 
 </body>
 
