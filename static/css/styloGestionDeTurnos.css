@@ -1,311 +1,310 @@
-/* ========================================
-   CONFIGURACIÓN GENERAL
-======================================== */
-
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background-color: #05162A;
-    color: white;
+  font-family: Arial, sans-serif;
+  background-color: #05162a;
+  color: #ffffff;
 }
-
-
-/* ========================================
-   ESTRUCTURA GENERAL
-======================================== */
 
 .layout {
-    display: flex;
-    height: 100vh;
+  display: flex;
+  height: 100vh;
 }
-
-
-/* ========================================
-   BARRA LATERAL
-======================================== */
 
 .sidebar {
-    width: 300px;
-    background-color: #081D34;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
+  width: 300px;
+  background-color: #081d34;
+  border-right: 1px solid #1680ff;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
 }
 
-
-/* ========================================
-   LOGO
-======================================== */
-
 .brand {
-    text-align: center;
-    margin-bottom: 30px;
+  text-align: center;
+  margin-bottom: 30px;
 }
 
 .brand img {
-    width: 75px;
-    height: 75px;
-    object-fit: contain;
+  width: 75px;
+  height: 75px;
+  object-fit: contain;
 }
 
 .brand h2 {
-    color: #ffc400;
-    font-size: 15px;
-    margin-top: 5px;
+  color: #ffc400;
+  font-size: 15px;
+  margin-top: 5px;
 }
 
 .brand p {
-    font-size: 12px;
-    margin-top: 8px;
+  font-size: 12px;
+  margin-top: 8px;
+  color: #b3c7e6;
 }
 
-
-/* ========================================
-   MENÚ
-======================================== */
-
 .menu {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .menu-item {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    padding: 15px;
-    color: white;
-    text-decoration: none;
-    border-radius: 10px;
-    font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 15px;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 10px;
+  font-size: 17px;
+  transition: 0.2s;
 }
 
 .menu-item i {
-    font-size: 23px;
+  font-size: 23px;
 }
 
 .menu-item:hover {
-    background-color: #0b55d8;
+  background-color: #0b55d8;
 }
-
-
-/* BOTÓN ACTIVO */
 
 .menu-item.active {
-    background-color: #ffc400;
-    color: #073b9c;
+  background-color: #ffc400;
+  color: #05162a;
+  font-weight: bold;
 }
-
-
-/* ========================================
-   CERRAR SESIÓN
-======================================== */
 
 .logout {
-    margin-top: auto;
+  margin-top: auto;
 }
-
-
-/* ========================================
-   CONTENIDO PRINCIPAL (CENTRADO)
-======================================== */
 
 .main-content {
-    flex: 1;
-    padding: 20px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center; /* Centra horizontalmente el formulario y el header si es necesario */
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-
-/* ========================================
-   ENCABEZADO
-======================================== */
-
 .header {
-    width: 100%;
-    border-bottom: 1px solid #2872e8;
-    padding-bottom: 20px;
-    margin-bottom: 25px;
+  width: 100%;
+  border-bottom: 1px solid #1680ff;
+  padding-bottom: 20px;
+  margin-bottom: 25px;
 }
 
 .header-title {
-    display: flex;
-    align-items: center;
-    gap: 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
 .title-icon {
-    width: 52px;
-    height: 52px;
-    background-color: #ffc400;
-    color: #073b9c;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 25px;
+  width: 52px;
+  height: 52px;
+  background-color: #ffc400;
+  color: #05162a;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
 }
 
 .header h1 {
-    font-size: 32px;
+  font-size: 32px;
 }
 
 .header p {
-    font-size: 16px;
-    margin-top: 5px;
+  font-size: 16px;
+  margin-top: 5px;
+  color: #b3c7e6;
 }
-
-
-/* ========================================
-   PANEL ASIGNAR TURNO (CENTRADO)
-======================================== */
 
 .assignment {
-    position: relative;
-    width: 100%;
-    max-width: 450px; /* Ancho cómodo y elegante para el formulario */
-    margin: 40px auto; /* Lo separa del encabezado y lo centra horizontalmente */
-    background-color: #063e9f;
-    border: 1px solid #1680ff;
-    border-radius: 12px;
-    padding: 25px;
+  position: relative;
+  width: 100%;
+  max-width: 450px;
+  margin: 40px auto;
+  background-color: #063e9f;
+  border: 1px solid #1680ff;
+  border-radius: 12px;
+  padding: 25px;
 }
 
-
-/* ========================================
-   TÍTULO DEL PANEL
-======================================== */
-
 .assignment-title {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
 }
 
 .assignment-icon {
-    width: 50px;
-    height: 50px;
-    background-color: #ffc400;
-    color: #073b9c;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 23px;
+  width: 50px;
+  height: 50px;
+  background-color: #ffc400;
+  color: #05162a;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
 }
 
 .assignment h2 {
-    font-size: 20px;
+  font-size: 20px;
+  color: #ffc400;
 }
 
 .assignment-title p {
-    font-size: 13px;
-    margin-top: 5px;
+  font-size: 13px;
+  margin-top: 5px;
+  color: #e0e8f5;
 }
 
-
-/* ========================================
-   CAMPOS DEL PANEL
-======================================== */
-
 .assignment label {
-    display: block;
-    margin-top: 15px;
-    margin-bottom: 7px;
-    font-size: 14px;
+  display: block;
+  margin-top: 15px;
+  margin-bottom: 7px;
+  font-size: 14px;
 }
 
 .assignment select {
-    width: 100%;
+  width: 100%;
 }
 
 select {
-    height: 50px;
-    background-color: #063e9f;
-    border: 1px solid #1680ff;
-    border-radius: 10px;
-    color: white;
-    padding: 0 15px;
-    font-size: 15px;
+  height: 50px;
+  background-color: #05162a;
+  border: 1px solid #1680ff;
+  border-radius: 10px;
+  color: #ffffff;
+  padding: 0 15px;
+  font-size: 15px;
 }
 
-
-/* ========================================
-   BOTONES DE TURNO
-======================================== */
-
 .shift-buttons {
-    display: flex;
-    gap: 10px;
+  display: flex;
+  gap: 10px;
 }
 
 .shift {
-    flex: 1;
-    height: 50px;
-    border: 1px solid #1680ff;
-    background-color: #0754c9;
-    color: white;
-    border-radius: 10px;
-    font-size: 14px;
-    cursor: pointer;
+  flex: 1;
+  height: 50px;
+  border: 1px solid #1680ff;
+  background-color: #05162a;
+  color: #ffffff;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s;
 }
 
 .shift i {
-    margin-right: 7px;
+  margin-right: 7px;
 }
 
 .shift.active {
-    background-color: #ffc400;
-    color: #073b9c;
+  background-color: #ffc400;
+  color: #05162a;
+  font-weight: bold;
+  border-color: #ffc400;
 }
-
-
-/* ========================================
-   BOTÓN ASIGNAR TURNO
-======================================== */
 
 .assign-button {
-    width: 100%;
-    height: 50px;
-    margin-top: 25px;
-    border: none;
-    border-radius: 10px;
-    background-color: #ffc400;
-    color: #073b9c;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
+  width: 100%;
+  height: 50px;
+  margin-top: 25px;
+  border: none;
+  border-radius: 10px;
+  background-color: #ffc400;
+  color: #05162a;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
 }
-
-
-/* ========================================
-   EFECTOS
-======================================== */
 
 .assign-button:hover {
-    background-color: #ffd633;
+  background-color: #ffd633;
 }
 
-.shift:hover {
-    background-color: #1267df;
-}
-
-.shift.active:hover {
-    background-color: #ffd633;
+.shift:hover:not(.active) {
+  background-color: #0b55d8;
 }
 
 .logo-img {
-    width: 300px;
-    height: auto;
-    margin-bottom: 10px;
+  width: 300px;
+  height: auto;
+  margin-bottom: 10px;
+}
+
+
+body, .contenido, .main, .main-content {
+    background: #234b96 !important;
+    color: #ffffff !important;
+}
+
+.sidebar, aside {
+    background: #2955a8 !important;
+    border-right: 1px solid #4d79cf !important;
+}
+
+.panel-empleado, .stat, .table-panel, .form-panel, .history-panel,
+section, .carta-empleado, .carta-administrador, .panel, .assignment,
+.card, .table-container, .search, select, footer, .span {
+    background: #2c5bb3 !important;
+    border-color: #5482db !important;
+}
+
+.input-container, .date-input, textarea, input[type="text"],
+input[type="date"], input[type="time"], .input, .info, .bottom-info,
+.card-empleado, .alerta-auditoria, .info-box, .type-option, .upload,
+.pagination button, .history-btn, .shift, #btn-cancelar {
+    background: #204487 !important;
+    border-color: #5482db !important;
+    color: #ffffff !important;
+}
+
+th, thead {
+    background: #1b3b75 !important;
+    color: #ffc400 !important;
+}
+
+tbody tr:nth-child(even) {
+    background: #254f9e !important;
+}
+
+.menu-item:hover, .menu a:hover, tbody tr:hover, .shift:hover:not(.active) {
+    background: #3668c7 !important;
+}
+
+
+.menu-item.activo, .menu-item.active, .menu a.active,
+.btn-agregar, .register-btn, .generate-btn, .assign-button,
+#btn-buscar-registro, #btn-guardar-cambios, .pagination button.selected,
+.pagination .current, .shift.active, aside nav button, button:hover, button.active,
+.icono-header, .page-icon, .form-icon, .excel-logo, .title-icon,
+.assignment-icon, .user-icon, .avatar, footer strong, .btn-white {
+    background: #ffc400 !important;
+    color: #1b3b75 !important;
+    border-color: #ffc400 !important;
+    font-weight: bold !important;
+}
+
+.logo h1, .brand h2, .titulo-panel h3, .titulo-panel .icono-persona,
+.form-title h3, .history-title h3, header h1, section h2,
+.contenedor h1, .contenedor h3, .carta-empleado h2, .carta-administrador h2,
+.panel h3, .assignment h2, .card-header h1, .date strong, .stat strong {
+    color: #ffc400 !important;
+}
+
+.header, .table-footer {
+    border-color: #4d79cf !important;
 }

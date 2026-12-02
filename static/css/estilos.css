@@ -7,7 +7,7 @@
 }
 
 body {
-  background-color: #05162a;
+  background-color: #234b96;
   color: #ffffff;
   display: flex;
   min-height: 100vh;
@@ -16,8 +16,9 @@ body {
 /* 2. Barra lateral (Sidebar) */
 aside {
   width: 250px;
-  min-width: 250px; /* Mantiene el ancho fijo para evitar superposiciones */
-  background-color: #081d34;
+  min-width: 250px;
+  background-color: #2955a8;
+  border-right: 1px solid #4d79cf;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -26,22 +27,28 @@ aside {
 
 .logo-container {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
-/* Limita la imagen para que encaje perfecto adentro del menú */
 aside img {
   max-width: 100%;
   height: auto;
   display: block;
   margin: 0 auto 10px auto;
-  border-radius: 8px; /* Bordes suaves para la imagen */
+  border-radius: 8px;
 }
 
 .logo-container p {
   font-size: 11px;
-  color: #8da4c4;
+  color: #e0e8f5;
   font-weight: bold;
+}
+
+/* Separación entre los botones del menú lateral */
+aside nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 /* 3. Contenido Principal */
@@ -51,90 +58,133 @@ main {
 }
 
 header {
-  margin-bottom: 30px; /* Separación amplia abajo del título de bienvenida */
+  margin-bottom: 30px;
+  border-bottom: 1px solid #4d79cf;
+  padding-bottom: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
 }
 
 header h1 {
+  width: 100%;
   font-size: 28px;
-  margin-bottom: 8px;
+  color: #ffc400;
 }
 
 header p {
-  color: #8da4c4;
+  width: 100%;
+  color: #e0e8f5;
   font-size: 14px;
+  margin-bottom: 6px;
 }
 
 /* Contenedor azul del panel */
 section {
-  background-color: #0a2544;
+  background-color: #2c5bb3;
   padding: 24px;
   border-radius: 12px;
-  border: 1px solid #143c6d;
+  border: 1px solid #5482db;
+  color: #ffffff;
+  margin-bottom: 20px;
 }
 
-/* Título dentro de la sección "Funciones de Administración" */
 section h2 {
   font-size: 18px;
-  margin-bottom: 25px; /* Separación respecto a la grilla de botones */
-  color: #ffffff;
+  margin-bottom: 25px;
+  color: #ffc400;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  padding-bottom: 8px;
 }
 
 /* Contenedor de la grilla de botones */
 section > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px; /* Espaciado uniforme entre botones */
+  justify-content: center;
+  gap: 20px;
 }
 
-/* 4. Estilo de los Botones */
+/* 4. Estilo de los Botones (Amarillos claros con texto azul) */
 button {
-  background-color: #0b2f56;
-  color: #ffcc00;
-  border: 1px solid #18477d;
-  border-radius: 8px;
-  padding: 20px;
+  background-color: #ffc400;
+  color: #1b3b75;
+  border: none;
+  border-radius: 10px;
+  padding: 16px 22px;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
+  font-size: 15px;
   font-weight: bold;
-  transition: background-color 0.2s, color 0.2s;
+  transition: 0.2s;
 }
 
-/* Los 6 botones principales del panel (3 por fila) */
+button:hover {
+  background-color: #ffd633;
+  transform: translateY(-2px);
+}
+
+/* Botones dentro del header (como Modificar asistencia / Volver al panel) */
+header button {
+  flex-direction: row;
+  padding: 12px 20px;
+  font-size: 14px;
+}
+
+/* Los 7 botones principales del panel (3 por fila) */
 section button {
   width: calc(33.33% - 14px);
+  min-width: 200px;
+  padding: 22px;
 }
 
-/* Botón de la barra lateral (Administración) */
+/* Botones de la barra lateral (solo el .active va amarillo) */
 aside nav button {
   width: 100%;
-  background-color: #ffcc00;
-  color: #081d34;
+  background-color: #204487;
+  color: #ffffff;
+  border: 1px solid #5482db;
   flex-direction: row;
+  justify-content: flex-start;
+  padding: 14px 16px;
+}
+
+aside nav button:hover {
+  background-color: #3668c7;
+  transform: none;
+}
+
+aside nav button.active {
+  background-color: #ffc400;
+  color: #1b3b75;
+  border: none;
 }
 
 /* Botón de salida (Cerrar sesión) */
 aside > button {
   background: transparent;
   border: none;
-  color: #8da4c4;
+  color: #ffffff;
   flex-direction: row;
+  padding: 14px 16px;
 }
 
-/* Efecto al pasar el mouse u opción activa */
-button:hover, button.active {
-  background-color: #ffcc00;
-  color: #081d34;
+aside > button:hover {
+  background-color: #ff3b3b;
+  color: #ffffff;
+  transform: none;
 }
 
 /* Pie / Cartel informativo */
 footer {
   margin-top: 25px;
-  background-color: #081d34;
-  border: 1px solid #143254;
+  background-color: #204487;
+  border: 1px solid #5482db;
   border-radius: 8px;
   padding: 12px 16px;
 }
@@ -144,12 +194,12 @@ footer p {
   align-items: center;
   gap: 10px;
   font-size: 13px;
-  color: #8da4c4;
+  color: #ffffff;
 }
 
 footer strong {
-  background-color: #ffcc00;
-  color: #081d34;
+  background-color: #ffc400;
+  color: #1b3b75;
   border-radius: 50%;
   width: 20px;
   height: 20px;
@@ -158,6 +208,7 @@ footer strong {
   justify-content: center;
   font-size: 12px;
 }
+
 /* Layout a dos columnas para Modificar Asistencia */
 .contenido-grid {
   display: grid;
@@ -172,24 +223,6 @@ footer strong {
   gap: 20px;
 }
 
-/* Secciones y tarjetas */
-section {
-  background-color: #002359;
-  border: 1px solid #003380;
-  border-radius: 8px;
-  padding: 20px;
-  color: #ffffff;
-}
-
-section h2 {
-  font-size: 1.1rem;
-  color: #ffcc00;
-  margin-bottom: 15px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  padding-bottom: 8px;
-}
-
-/* Formulario de búsqueda (Empleado y Fecha) */
 .formulario-busqueda {
   display: grid;
   grid-template-columns: 2fr 1fr auto;
@@ -206,15 +239,15 @@ section h2 {
 
 label {
   font-size: 0.85rem;
-  color: #b3c7e6;
+  color: #ffffff;
 }
 
 input[type="text"],
 input[type="date"],
 input[type="time"],
 select {
-  background-color: #00183e;
-  border: 1px solid #0044aa;
+  background-color: #204487;
+  border: 1px solid #5482db;
   color: #ffffff;
   padding: 8px 12px;
   border-radius: 5px;
@@ -223,13 +256,12 @@ select {
 }
 
 input:focus, select:focus {
-  border-color: #ffcc00;
+  border-color: #ffc400;
 }
 
-/* Card Datos del Empleado */
 .card-empleado {
-  background-color: #001a44;
-  border: 1px solid #003380;
+  background-color: #204487;
+  border: 1px solid #5482db;
   border-radius: 6px;
   padding: 15px;
   display: grid;
@@ -238,7 +270,6 @@ input:focus, select:focus {
   font-size: 0.9rem;
 }
 
-/* Tabla de Registros */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -246,42 +277,45 @@ table {
 }
 
 table th {
-  background-color: #001a44;
-  color: #b3c7e6;
+  background-color: #1b3b75;
+  color: #ffc400;
   text-align: left;
   padding: 10px;
   font-size: 0.85rem;
-  border-bottom: 1px solid #003380;
+  border-bottom: 1px solid #5482db;
 }
 
 table td {
   padding: 8px 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid #4d79cf;
   font-size: 0.9rem;
 }
 
-/* Botones de acción */
 #btn-buscar-registro, #btn-guardar-cambios {
-  background-color: #ffcc00;
-  color: #001a44;
+  background-color: #ffc400;
+  color: #1b3b75;
   font-weight: bold;
   border: none;
   padding: 10px 18px;
-  border-radius: 5px;
+  border-radius: 6px;
   cursor: pointer;
-}
-
-#btn-buscar-registro:hover, #btn-guardar-cambios:hover {
-  background-color: #e6b800;
+  white-space: nowrap;
+  width: auto;
+  min-width: fit-content;
 }
 
 #btn-cancelar {
-  background-color: transparent;
-  border: 1px solid #0044aa;
+  background-color: #204487;
+  border: 1px solid #5482db;
   color: #ffffff;
   padding: 10px 18px;
-  border-radius: 5px;
+  border-radius: 6px;
   cursor: pointer;
+}
+
+#btn-cancelar:hover {
+  background-color: #3668c7;
+  transform: none;
 }
 
 .acciones-form {
@@ -291,16 +325,15 @@ table td {
   margin-top: 15px;
 }
 
-/* Notas y alertas */
 .nota-informativa {
   font-size: 0.8rem;
-  color: #88aacc;
+  color: #e0e8f5;
   margin-top: 8px;
 }
 
 .alerta-auditoria {
-  background-color: #00183e;
-  border-left: 3px solid #ffcc00;
+  background-color: #204487;
+  border-left: 3px solid #ffc400;
   padding: 10px;
   margin-top: 15px;
   font-size: 0.85rem;
@@ -309,17 +342,5 @@ table td {
 .historial-vacio {
   text-align: center;
   padding: 30px 10px;
-  color: #88aacc;
-}
-#btn-buscar-registro {
-  background-color: #ffcc00;
-  color: #001a44;
-  font-weight: bold;
-  border: none;
-  padding: 10px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  white-space: nowrap; /* Evita que el texto se corte en dos líneas */
-  width: auto;         /* Permite que el botón se expanda a lo ancho */
-  min-width: fit-content;
+  color: #e0e8f5;
 }
